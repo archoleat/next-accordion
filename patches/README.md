@@ -13,7 +13,7 @@ Install and run the focused regression checks with:
 ```shell
 bun install
 
-node specs/dependency-security.mjs . --full
+node specs/dependency-security.js . --full
 ```
 
 The checks exercise cancellation, bounded pattern expansion, normal matching

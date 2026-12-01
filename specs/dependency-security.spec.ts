@@ -2,9 +2,7 @@ import { expect, test } from 'bun:test';
 import { fileURLToPath } from 'node:url';
 
 test('dependency backports preserve matching and stop cancelled traversal', () => {
-  const script = fileURLToPath(
-    new URL('./dependency-security.mjs', import.meta.url),
-  );
+  const script = fileURLToPath(new URL('./dependency-security.js', import.meta.url));
   const result = Bun.spawnSync({
     cmd: ['node', script],
     stdout: 'pipe',

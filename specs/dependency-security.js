@@ -1,59 +1,59 @@
-import fs from "node:fs";
-import path from "node:path";
-import assert from "node:assert/strict";
-import { createRequire } from "node:module";
-import { pathToFileURL, fileURLToPath } from "node:url";
+import fs from 'node:fs';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { pathToFileURL, fileURLToPath } from 'node:url';
 const root = process.argv[2]
   ? path.resolve(process.argv[2])
-  : fileURLToPath(new URL("../", import.meta.url));
-const baseline = process.argv.includes("--baseline");
+  : fileURLToPath(new URL('../', import.meta.url));
+const baseline = process.argv.includes('--baseline');
 const packages = [];
 function walk(dir) {
   for (const d of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (!d.isDirectory() || [".bin", ".cache"].includes(d.name)) continue;
+    if (!d.isDirectory() || ['.bin', '.cache'].includes(d.name)) continue;
     const p = path.join(dir, d.name);
     if (
-      ["glob", "minimatch"].includes(d.name) &&
-      fs.existsSync(path.join(p, "package.json"))
+      ['glob', 'minimatch'].includes(d.name) &&
+      fs.existsSync(path.join(p, 'package.json'))
     ) {
-      const j = JSON.parse(fs.readFileSync(path.join(p, "package.json")));
+      const j = JSON.parse(fs.readFileSync(path.join(p, 'package.json')));
       if (
         j.version &&
-        ((j.name === "glob" && Number(j.version.split(".")[0]) >= 9) ||
-          (j.name === "minimatch" && Number(j.version.split(".")[0]) >= 7))
+        ((j.name === 'glob' && Number(j.version.split('.')[0]) >= 9) ||
+          (j.name === 'minimatch' && Number(j.version.split('.')[0]) >= 7))
       )
         packages.push({ dir: p, name: j.name, version: j.version });
     }
     walk(p);
   }
 }
-walk(path.join(root, "node_modules"));
+walk(path.join(root, 'node_modules'));
 const cwd = fs.mkdtempSync(
-  path.join(path.dirname(fileURLToPath(import.meta.url)), "tree-"),
+  path.join(path.dirname(fileURLToPath(import.meta.url)), 'tree-'),
 );
 function tree(p, n) {
   fs.mkdirSync(p, { recursive: true });
-  fs.writeFileSync(path.join(p, "f"), "");
+  fs.writeFileSync(path.join(p, 'f'), '');
   if (n) {
-    tree(path.join(p, "a"), n - 1);
-    tree(path.join(p, "b"), n - 1);
+    tree(path.join(p, 'a'), n - 1);
+    tree(path.join(p, 'b'), n - 1);
   }
 }
 tree(cwd, 5);
 const results = [];
 try {
   for (const pkg of packages) {
-    for (const kind of ["commonjs", "esm"]) {
-      const filename = path.join(pkg.dir, "dist", kind, "index.js");
+    for (const kind of ['commonjs', 'esm']) {
+      const filename = path.join(pkg.dir, 'dist', kind, 'index.js');
       const mod =
-        kind === "esm"
+        kind === 'esm'
           ? await import(pathToFileURL(filename).href)
           : createRequire(import.meta.url)(filename);
       const row = { path: path.relative(root, pkg.dir), version: pkg.version, kind };
-      if (pkg.name === "minimatch") {
+      if (pkg.name === 'minimatch') {
         const { Minimatch } = mod;
         try {
-          const mm = new Minimatch(Array(8).fill("**/../a/b").join("/"), {
+          const mm = new Minimatch(Array(8).fill('**/../a/b').join('/'), {
             optimizationLevel: 2,
             braceExpandMax: 64,
           });
@@ -68,13 +68,13 @@ try {
           row.rejected = true;
           row.bounded = true;
         }
-        const small = new Minimatch("**/../a/b/**/../c/d", { optimizationLevel: 2 });
+        const small = new Minimatch('**/../a/b/**/../c/d', { optimizationLevel: 2 });
         assert.equal(small.set.length, 4);
-        assert(small.match("../a/b/../c/d"));
-        assert(small.match("x/a/b/y/c/d"));
-        const large = new Minimatch("{x,*}/{0..999}", { optimizationLevel: 2 });
+        assert(small.match('../a/b/../c/d'));
+        assert(small.match('x/a/b/y/c/d'));
+        const large = new Minimatch('{x,*}/{0..999}', { optimizationLevel: 2 });
         row.largeSet = large.set.length;
-        const preprocessor = new Minimatch("", { optimizationLevel: 2 });
+        const preprocessor = new Minimatch('', { optimizationLevel: 2 });
         const partsMatch = preprocessor.partsMatch;
         let comparisons = 0;
         preprocessor.partsMatch = (...args) => {
@@ -82,20 +82,20 @@ try {
           return partsMatch.apply(preprocessor, args);
         };
         preprocessor.secondPhasePreProcess(
-          Array.from({ length: 2000 }, (_, index) => ["x", String(index)]),
+          Array.from({ length: 2000 }, (_, index) => ['x', String(index)]),
         );
         row.comparisons = comparisons;
         row.quadraticGuard = comparisons <= 20000;
-        assert(large.match("x/5"));
-        assert(large.match("y/999"));
-        assert(!large.match(".y/5"));
+        assert(large.match('x/5'));
+        assert(large.match('y/999'));
+        assert(!large.match('.y/5'));
         if (!baseline) {
-          if (process.argv.includes("--full")) {
-            const pre = new Minimatch("", { optimizationLevel: 2 });
+          if (process.argv.includes('--full')) {
+            const pre = new Minimatch('', { optimizationLevel: 2 });
             try {
               assert.equal(
                 pre.firstPhasePreProcess([
-                  Array(18).fill(["**", "..", "a", "b"]).flat(),
+                  Array(18).fill(['**', '..', 'a', 'b']).flat(),
                 ]).length,
                 100000,
               );
@@ -113,7 +113,7 @@ try {
       } else {
         const ac = new AbortController();
         let calls = 0;
-        const reason = new Error("cancelled");
+        const reason = new Error('cancelled');
         const count = () => {
           if (++calls === 1) ac.abort(reason);
         };
@@ -129,7 +129,7 @@ try {
           },
         };
         await assert.rejects(
-          mod.glob("**", { cwd, signal: ac.signal, fs: counted }),
+          mod.glob('**', { cwd, signal: ac.signal, fs: counted }),
           (e) => e === reason,
         );
         const atReject = calls;
@@ -145,17 +145,17 @@ try {
             return fs.readdirSync(...args);
           },
         };
-        const stream = mod.globStreamSync("**", {
+        const stream = mod.globStreamSync('**', {
           cwd,
           signal: sc.signal,
           fs: syncFs,
         });
         await new Promise((resolve, reject) => {
           let timer = setTimeout(
-            () => reject(new Error("sync stream did not drain")),
+            () => reject(new Error('sync stream did not drain')),
             2000,
           );
-          stream.on("error", (e) => {
+          stream.on('error', (e) => {
             clearTimeout(timer);
             e === reason ? resolve() : reject(e);
           });
@@ -163,8 +163,8 @@ try {
         });
         row.syncReads = syncCalls;
         row.syncStops = syncCalls === 1;
-        const expected = new Set(mod.globSync("**", { cwd }));
-        const s = mod.globStream("**", { cwd });
+        const expected = new Set(mod.globSync('**', { cwd }));
+        const s = mod.globStream('**', { cwd });
         await new Promise((r) => setTimeout(r, 50));
         const got = [];
         for await (const p of s) got.push(p);
