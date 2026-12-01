@@ -17,8 +17,12 @@ node specs/dependency-security.mjs . --full
 ```
 
 The checks exercise cancellation, bounded pattern expansion, normal matching
-and stream backpressure. Existing CI runs the focused checks before using
-these tools. The default run omits the larger default-limit stress case.
+and stream backpressure. Pattern expansion may stop at the configured limit
+in a backport or reject the pattern with the upstream `RangeError`. The
+quadratic-work check counts pattern comparisons instead of relying on the
+internal number of optimized patterns. Existing CI runs the focused checks
+before using these tools. The default run omits the larger default-limit
+stress case.
 
 `bun audit` checks package versions, so it can still report the original
 advisories after these code fixes. npm installs do not apply Bun patches.

@@ -52,31 +52,60 @@ try {
       const row = { path: path.relative(root, pkg.dir), version: pkg.version, kind };
       if (pkg.name === "minimatch") {
         const { Minimatch } = mod;
-        const mm = new Minimatch(Array(8).fill("**/../a/b").join("/"), {
-          optimizationLevel: 2,
-          braceExpandMax: 64,
-        });
-        row.expansion = mm.set.length;
-        row.bounded = row.expansion === 64;
+        try {
+          const mm = new Minimatch(Array(8).fill("**/../a/b").join("/"), {
+            optimizationLevel: 2,
+            braceExpandMax: 64,
+          });
+          row.expansion = mm.set.length;
+          row.bounded = row.expansion === 64;
+        } catch (error) {
+          assert(error instanceof RangeError);
+          assert.equal(
+            error.message,
+            "optimizationLevel 2: too many patterns from '**/..'",
+          );
+          row.rejected = true;
+          row.bounded = true;
+        }
         const small = new Minimatch("**/../a/b/**/../c/d", { optimizationLevel: 2 });
         assert.equal(small.set.length, 4);
         assert(small.match("../a/b/../c/d"));
         assert(small.match("x/a/b/y/c/d"));
         const large = new Minimatch("{x,*}/{0..999}", { optimizationLevel: 2 });
         row.largeSet = large.set.length;
-        row.quadraticGuard = row.largeSet === 2000;
+        const preprocessor = new Minimatch("", { optimizationLevel: 2 });
+        const partsMatch = preprocessor.partsMatch;
+        let comparisons = 0;
+        preprocessor.partsMatch = (...args) => {
+          comparisons++;
+          return partsMatch.apply(preprocessor, args);
+        };
+        preprocessor.secondPhasePreProcess(
+          Array.from({ length: 2000 }, (_, index) => ["x", String(index)]),
+        );
+        row.comparisons = comparisons;
+        row.quadraticGuard = comparisons <= 20000;
         assert(large.match("x/5"));
         assert(large.match("y/999"));
         assert(!large.match(".y/5"));
         if (!baseline) {
           if (process.argv.includes("--full")) {
             const pre = new Minimatch("", { optimizationLevel: 2 });
-            assert.equal(
-              pre.firstPhasePreProcess([
-                Array(18).fill(["**", "..", "a", "b"]).flat(),
-              ]).length,
-              100000,
-            );
+            try {
+              assert.equal(
+                pre.firstPhasePreProcess([
+                  Array(18).fill(["**", "..", "a", "b"]).flat(),
+                ]).length,
+                100000,
+              );
+            } catch (error) {
+              assert(error instanceof RangeError);
+              assert.equal(
+                error.message,
+                "optimizationLevel 2: too many patterns from '**/..'",
+              );
+            }
           }
           assert(row.bounded && row.quadraticGuard);
         }
