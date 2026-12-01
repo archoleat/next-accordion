@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.2.6](https://github.com/archoleat/next-accordion/compare/v1.2.5...v1.2.6) (2026-12-01)
+
+### Documentation
+
+* explain Node regression test entry points ([2bdafd5](https://github.com/archoleat/next-accordion/commit/2bdafd5def1534048de92a2a0860027527f1821e))
+
 ## [1.2.5](https://github.com/archoleat/next-accordion/compare/v1.2.4...v1.2.5) (2026-11-09)
 
 ### Bug Fixes
