@@ -8,6 +8,10 @@ major versions. Both CommonJS and ESM implementations are covered.
 The npm patch also fixes its bundled glob and minimatch copies. Patching
 only the standalone packages would leave these embedded files unchanged.
 
+The Bun test wrapper launches `specs/dependency-security.js` in a separate
+Node.js process. The script uses the package module setting and verifies
+both CommonJS and ESM dependency copies.
+
 Install and run the focused regression checks with:
 
 ```shell
