@@ -63,7 +63,7 @@
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
     "@typescript-eslint/parser": "^8.62.1",
-    "conventional-changelog-conventionalcommits": "^9.3.1",
+    "conventional-changelog-conventionalcommits": "^10.4.3",
     "editorconfig-checker": "^7.0.0",
     "esbuild": "^0.28.2",
     "eslint": "^10.6.0",
