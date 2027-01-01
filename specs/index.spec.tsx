@@ -140,7 +140,9 @@ describe('AccordionItem', () => {
 
       expect(finish).toBeDefined();
       expect(details?.open).toBe(true);
+
       finish?.();
+
       expect(details?.open).toBe(false);
     } finally {
       Element.prototype.animate = originalAnimate;
@@ -158,6 +160,7 @@ describe('AccordionItem', () => {
 
     rerender(panel(false));
     rerender(panel(true));
+
     await Promise.resolve();
 
     expect(details?.open).toBe(true);
@@ -174,6 +177,7 @@ describe('AccordionItem', () => {
 
     const summary = screen.getByText('Summary');
     fireEvent.click(summary);
+
     await Promise.resolve();
 
     expect(summary.closest('details')?.open).toBe(false);
