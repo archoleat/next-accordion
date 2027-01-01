@@ -90,11 +90,9 @@
     "semantic-release": "^25.0.5",
     "typescript": "^6.0.2"
   },
-  "patchedDependencies": {
-    "glob@10.5.0": "patches/glob@10.5.0.patch",
-    "minimatch@9.0.9": "patches/minimatch@9.0.9.patch",
-    "minimatch@10.2.6": "patches/minimatch@10.2.6.patch",
-    "npm@11.21.2": "patches/npm@11.21.2.patch"
+  "overrides": {
+    "glob": "^14.0.9",
+    "minimatch": "^11.0.33"
   },
   "packageManager": "bun@1.4.5"
 }
