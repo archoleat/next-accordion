@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.2.7](https://github.com/archoleat/next-accordion/compare/v1.2.6...v1.2.7) (2027-01-01)
+
+### Bug Fixes
+
+* handle interrupted accordion animations and simplify package checks ([#24](https://github.com/archoleat/next-accordion/issues/24)) ([77c5a6e](https://github.com/archoleat/next-accordion/commit/77c5a6e99c82cea08ca8ca254e87a48be6fb97f5))
+
 ## [1.2.6](https://github.com/archoleat/next-accordion/compare/v1.2.5...v1.2.6) (2026-12-01)
 
 ### Documentation
