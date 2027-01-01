@@ -38,7 +38,7 @@ jobs:
     steps:
       - name: Generate Token
         id: generate_token
-        uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e
         with:
           client-id: ${{ secrets.ARCHOLEATER_APP_ID }}
           private-key: ${{ secrets.ARCHOLEATER_APP_PRIVATE_KEY }}
@@ -71,7 +71,7 @@ jobs:
 
       - name: Set Up Node
         if: ${{ steps.revision.outputs.current == 'true' }}
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: 'lts/*'
           check-latest: true
@@ -86,7 +86,7 @@ jobs:
 
       - name: Set Up Python
         if: ${{ steps.revision.outputs.current == 'true' }}
-        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: 3.13
 
