@@ -1,11 +1,8 @@
 import type { ReactNode } from 'react';
 
-import type { Props as AccordionItemProps } from '../accordion-item/accordion-item.props.ts';
+import type { Props as ItemProps } from '../accordion-item/accordion-item.props.ts';
 
-type AccordionItemDataType = Omit<
-  AccordionItemProps,
-  'children' | 'content' | 'id'
-> & {
+type AccordionItemDataType = Omit<ItemProps, 'children' | 'content' | 'id'> & {
   content: ReactNode;
   id: number;
 };

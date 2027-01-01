@@ -1,20 +1,17 @@
 {
   "compilerOptions": {
     "skipLibCheck": true,
-    "declaration": true,
-    "emitDeclarationOnly": true,
-    "outDir": "",
+    "noEmit": true,
     "jsx": "react-jsx",
     "lib": ["DOM", "DOM.Iterable", "ESNext"],
     "target": "ESNext",
     "allowImportingTsExtensions": true,
-    "rewriteRelativeImportExtensions": true,
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "paths": {
       "#utils/*": ["./src/utils/*"]
     },
-    "rootDir": "src",
+    "types": ["node", "bun"],
     "disableReferencedProjectLoad": true,
     "allowUnreachableCode": false,
     "allowUnusedLabels": false,
@@ -27,6 +24,5 @@
     "noUnusedParameters": true,
     "strict": true
   },
-  "exclude": ["specs"],
-  "include": ["src"]
+  "include": ["src", "specs", "rollup.config.ts"]
 }

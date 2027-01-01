@@ -1,4 +1,4 @@
-import { defineFlatConfig } from 'eslint-define-config';
+import { defineConfig } from 'eslint/config';
 import { fixupPluginRules } from '@eslint/compat';
 import eslintPluginReactHooksPlugin from 'eslint-plugin-react-hooks';
 import globals from 'globals';
@@ -9,9 +9,9 @@ import prettierConfig from 'eslint-config-prettier';
 import reactPlugin from 'eslint-plugin-react';
 import unicornPlugin from 'eslint-plugin-unicorn';
 
-export default defineFlatConfig([
+export default defineConfig([
   {
-    files: ['src/**/*.ts', 'src/**/*.tsx'],
+    files: ['src/**/*.{ts,tsx}', 'specs/**/*.{ts,tsx}', 'rollup.config.ts'],
     languageOptions: {
       parser,
       globals: {
@@ -44,10 +44,8 @@ export default defineFlatConfig([
       'import/exports-last': 'error',
       'import/extensions': [
         'error',
-        {
-          pattern: { ts: 'always', tsx: 'always' },
-          pathGroupOverrides: [{ pattern: '#*/**/*.js', action: 'ignore' }],
-        },
+        'ignorePackages',
+        { ts: 'always', tsx: 'always' },
       ],
       'import/group-exports': 'error',
       'import/no-commonjs': 'error',

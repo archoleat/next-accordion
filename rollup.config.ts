@@ -3,8 +3,7 @@ import { resolve } from 'node:path';
 import alias from '@rollup/plugin-alias';
 import { defineConfig } from 'rollup';
 import { dts } from 'rollup-plugin-dts';
-import { minify } from 'rollup-plugin-esbuild';
-import typescript from '@rollup/plugin-typescript';
+import esbuild from 'rollup-plugin-esbuild';
 
 const sourceFolder = 'src';
 const fileFormat = 'es';
@@ -20,7 +19,7 @@ const aliasPlugin = alias({
 
 export default defineConfig([
   {
-    plugins: [aliasPlugin, typescript(), minify()],
+    plugins: [aliasPlugin, esbuild({ minify: true })],
     input: `${sourceFolder}/${entryFile}`,
     external,
     output: {

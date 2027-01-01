@@ -10,7 +10,7 @@ Element.prototype.animate = function animate() {
       listeners.set(type, listener);
 
       if (type === 'finish') {
-        queueMicrotask(listener);
+        queueMicrotask(() => listeners.get('finish')?.());
       }
     },
     removeEventListener: (type: string) => {

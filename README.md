@@ -14,7 +14,6 @@
 ## Table of Contents
 
 - [Installation](#installation)
-- [Runtime](#runtime)
 - [Usage](#usage)
 - [Styling](#styling)
 - [Props](#props)
@@ -22,278 +21,165 @@
 - [Contributing](#contributing)
 - [License](#license)
 
-Animated React accordion using details and summary
+Animated panels for React 18+ and Next.js, built with native `<details>`
+and `<summary>` elements.
 
 ## Installation
 
-```sh
+```shell
 bun i @archoleat/next-accordion
 ```
-
-## Runtime
-
-The package is an ES module for React 18 or later. Its entry point preserves
-the `use client` directive for Next.js App Router. Initial open state is
-rendered on the server; animation and interaction run in the browser. Bun is
-used for repository tooling, not required by a consuming React application.
 
 ## Usage
 
 ### Single item
 
-Render a single collapsible panel:
-
 ```tsx
 import { AccordionItem } from '@archoleat/next-accordion';
 
-const Example = () => (
-  <AccordionItem trigger="Trigger">
-    <p>Content</p>
+export const Delivery = () => (
+  <AccordionItem trigger="When will my order arrive?">
+    Delivery takes 3–5 business days.
   </AccordionItem>
 );
-
-export { Example };
 ```
 
 ### List of items
 
-Render a list of panels from an array of data:
+Add `exclusive` to keep only one panel open at a time. Omit it to let
+each panel open independently.
 
 ```tsx
 import { Accordion } from '@archoleat/next-accordion';
 
 const items = [
-  { id: 1, trigger: 'First', content: <p>First content</p> },
-  { id: 2, trigger: 'Second', content: <p>Second content</p> },
+  { id: 1, trigger: 'Delivery', content: 'Allow 3–5 business days.' },
+  { id: 2, trigger: 'Returns', content: 'Return items within 30 days.' },
 ];
 
-const Example = () => <Accordion exclusive items={items} />;
-
-export { Example };
+export const Faq = () => (
+  <Accordion className="faq" defaultOpenId={1} exclusive items={items} />
+);
 ```
-
-`Accordion` renders each item as an `<li>` inside a wrapping `<ul>` (with
-`className` applied to that `<ul>`), since a set of panels is semantically
-a list. Browsers apply default list styling (markers, indent) to `<ul>`,
-so reset it yourself — see [Styling](#styling).
 
 ### Compound components
 
-Instead of `items`, compose `AccordionItem`s directly as children.
-`Accordion` still coordinates the `exclusive` behavior between them:
+You can pass `AccordionItem` children instead of `items`. Use stable keys
+if the order can change.
 
 ```tsx
 import { Accordion, AccordionItem } from '@archoleat/next-accordion';
 
-const Example = () => (
+export const Faq = () => (
   <Accordion exclusive>
-    <AccordionItem trigger="First">
-      <p>First content</p>
+    <AccordionItem key="delivery" trigger="Delivery">
+      Allow 3–5 business days.
     </AccordionItem>
-    <AccordionItem trigger="Second">
-      <p>Second content</p>
+    <AccordionItem key="returns" trigger="Returns">
+      Return items within 30 days.
     </AccordionItem>
   </Accordion>
 );
-
-export { Example };
 ```
 
-Give each `AccordionItem` a `key` when the list can be reordered or
-filtered; otherwise `Accordion` falls back to positional indexes to tell
-items apart. `Accordion` accepts either `items` or `children`, not both.
+### Controlled state
 
-### Controlling the open item from outside
-
-In `exclusive` mode, which item is open lives inside `Accordion` by
-default. Pass `openId` (paired with `onOpenIdChange`) to read or drive it
-from outside — the same controlled/uncontrolled split `AccordionItem`
-uses for `open`/`onOpenChange`:
+In Next.js, use a Client Component for state and callbacks.
+Set `openId` to `null` to close every panel.
 
 ```tsx
-import { useState } from 'react';
+'use client';
 
-import type { AccordionOpenIdType } from '@archoleat/next-accordion';
-import { Accordion } from '@archoleat/next-accordion';
+import { useState } from 'react';
+import { Accordion, type AccordionOpenIdType } from '@archoleat/next-accordion';
 
 const items = [
-  { id: 1, trigger: 'First', content: <p>First content</p> },
-  { id: 2, trigger: 'Second', content: <p>Second content</p> },
+  { id: 1, trigger: 'Delivery', content: 'Allow 3–5 business days.' },
+  { id: 2, trigger: 'Returns', content: 'Return items within 30 days.' },
 ];
 
-const Example = () => {
+export const Faq = () => {
   const [openId, setOpenId] = useState<AccordionOpenIdType>(1);
 
   return (
     <Accordion
       exclusive
       items={items}
-      openId={openId}
       onOpenIdChange={setOpenId}
+      openId={openId}
     />
   );
 };
-
-export { Example };
 ```
-
-Uncontrolled usage works the same way `defaultOpen` does on `AccordionItem`:
-pass `defaultOpenId` for the initial open item and read subsequent changes
-through `onOpenIdChange`, without taking over the state yourself.
 
 ## Styling
 
-The library ships no CSS of its own beyond what's needed for the open/close
-animation, so every visual aspect is yours to style. The rendered markup
-gives you the following hooks:
+`Accordion` renders a `<ul>` with one `<li>` per panel. Style the list
+with `className` and target each panel by its native attributes.
 
-- `Accordion`'s `className` targets the wrapping `<ul>`.
+```css
+.faq {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
 
-- `AccordionItem`'s `className` (a forwarded native `details` attribute)
-  targets that item's `<details>`.
+.faq details[open] > summary {
+  font-weight: bold;
+}
 
-- `AccordionItem`'s `triggerClassName` and `contentClassName` target
-  the `<summary>` and the panel wrapper `<div>` directly — no need to
-  reach for descendant selectors.
-
-- `trigger` is a `ReactNode`, so wrap it in your own elements to style
-  the label.
-
-- `<details open>` and a disabled item's `data-disabled` are both plain
-  attributes, so Tailwind's `open:` and `data-[disabled]:` variants apply
-  directly — no need for the `icon` function-of-`isOpen` form just to
-  rotate a chevron.
-
-The example below uses [`cn`](https://ui.shadcn.com/docs/installation/manual#add-a-cn-helper),
-the common `clsx` + `tailwind-merge` helper, to combine a shared base
-class with any per-item override:
-
-```tsx
-import { Accordion } from '@archoleat/next-accordion';
-
-import { cn } from './lib/cn';
-
-const ChevronIcon = () => (
-  <svg
-    aria-hidden
-    className="size-4 shrink-0 transition-transform duration-300 group-open:rotate-180"
-    height="16"
-    viewBox="0 0 16 16"
-    width="16"
-  >
-    <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="2" />
-  </svg>
-);
-
-const items = [
-  { id: 1, trigger: 'First', content: <p>First content</p> },
-  { id: 2, trigger: 'Second', content: <p>Second content</p> },
-];
-
-const Example = () => (
-  <Accordion
-    className="m-0 flex list-none flex-col gap-2 p-0"
-    exclusive
-    items={items.map((item) => ({
-      ...item,
-      className: 'overflow-hidden rounded-lg border border-slate-200',
-      contentClassName: 'p-4 pt-0',
-      duration: 250,
-      easing: 'ease-in-out',
-      icon: <ChevronIcon />,
-      triggerClassName: cn(
-        'flex cursor-pointer items-center justify-between p-4',
-        'aria-disabled:pointer-events-none aria-disabled:opacity-50',
-      ),
-    }))}
-  />
-);
-
-export { Example };
+.faq details[data-disabled] {
+  opacity: 0.5;
+}
 ```
 
 ## Props
 
+### Accordion
+
+Pass either `items` or `children`. The group state props apply only in
+`exclusive` mode. Use numeric IDs for data, string keys for keyed children
+or zero-based indexes for unkeyed children.
+
 <!-- lint disable maximum-line-length -->
 
-### `Accordion`
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `items` | `AccordionItemDataType[]` | — | Each item needs a unique numeric `id`, a `trigger` and `content`. |
+| `children` | `ReactNode` | — | Direct `AccordionItem` children. |
+| `className` | `string` | — | Class for the list. |
+| `exclusive` | `boolean` | `false` | Close other panels when one opens. |
+| `defaultOpenId` | `AccordionOpenIdType` | `null` | Initially open panel. |
+| `openId` | `AccordionOpenIdType` | — | Controlled panel ID. |
+| `onOpenIdChange` | `(id: AccordionOpenIdType) => void` | — | Receives the requested ID or `null`. |
 
-| Prop        | Type                | Default | Description                                                                                                                                            |
-| ----------- | ------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `items`     | `AccordionItemDataType[]` | —       | Data rendered as a list of `AccordionItem`s. Each entry accepts `id` (`number`), `trigger`, `content`, plus every `AccordionItem` prop below (except `children`, which maps to `content`). Mutually exclusive with `children`. |
-| `children`  | `ReactNode`         | —       | `AccordionItem` elements composed directly (compound component pattern). Mutually exclusive with `items`.                                            |
-| `className` | `string`            | —       | Class applied to the wrapping `ul`. Each item is rendered inside its own `li`.                                                                        |
-| `exclusive` | `boolean`           | `false` | When `true`, opening one item closes the others.                                                                                                       |
-| `openId`    | `AccordionOpenIdType`   | —       | Id of the currently open item (controlled). Only meaningful when `exclusive` is `true`. Pair with `onOpenIdChange`.                                   |
-| `defaultOpenId` | `AccordionOpenIdType` | `null` | Initial open item id (uncontrolled). Only meaningful when `exclusive` is `true`.                                                                  |
-| `onOpenIdChange` | `(openId: AccordionOpenIdType) => void` | — | Called when the open item changes in `exclusive` mode.                                                                                     |
+### AccordionItem
 
-### `AccordionItem`
-
-| Prop                      | Type                                          | Default        | Description                                                                                   |
-| ------------------------- | ---------------------------------------------- | -------------- | ----------------------------------------------------------------------------------------------- |
-| `trigger`                 | `ReactNode`                                    | —              | Content rendered inside the `summary` element. **Required.**                                    |
-| `children`                | `ReactNode`                                    | —              | Content rendered inside the accordion panel. **Required.**                                       |
-| `defaultOpen`              | `boolean`                                      | `false`        | Initial expanded state (uncontrolled).                                                          |
-| `open`                    | `boolean`                                      | —              | Expanded state (controlled). Pair with `onOpenChange`.                                          |
-| `onOpenChange`             | `(isOpen: boolean) => void`                    | —              | Called when the trigger is clicked.                                                             |
-| `disabled`                | `boolean`                                      | `false`        | Ignores clicks on the trigger.                                                                   |
-| `duration`                | `number`                                       | `300`          | Animation duration in milliseconds.                                                              |
-| `easing`                  | `string`                                       | `'ease-in-out'` | Animation easing, passed to the Web Animations API.                                            |
-| `icon`                    | `ReactNode \| (isOpen: boolean) => ReactNode`  | —              | Rendered after `trigger`; the function form receives the open state.                            |
-| `disableTriggerSelection` | `boolean`                                      | `false`        | Prevents text selection on the trigger (e.g. on double-click).                                  |
-| `triggerClassName`        | `string`                                       | —              | Class applied to the `summary` element.                                                         |
-| `contentClassName`        | `string`                                       | —              | Class applied to the panel wrapper `div`.                                                        |
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `trigger` | `ReactNode` | Required | Summary label. |
+| `children` | `ReactNode` | Required | Panel content. Use `content` in an `items` array. |
+| `defaultOpen` | `boolean` | `false` | Start expanded. |
+| `open` | `boolean` | — | Controlled state. |
+| `onOpenChange` | `(open: boolean) => void` | — | Receives the requested state. |
+| `disabled` | `boolean` | `false` | Prevent toggling the panel. |
+| `duration` | `number` | `300` | Milliseconds. Set to `0` to skip animation. |
+| `easing` | `string` | `'ease-in-out'` | Animation timing function. |
+| `icon` | `ReactNode` or `(open: boolean) => ReactNode` | — | Icon after the label. |
+| `disableTriggerSelection` | `boolean` | `false` | Prevent text selection on the label. |
+| `triggerClassName` | `string` | — | Class for the summary. |
+| `contentClassName` | `string` | — | Class for the content wrapper. |
 
 <!-- lint enable maximum-line-length -->
 
-All other native `details` attributes (`id`, `className`, and so on) are
-forwarded to the underlying `<details>` element. The animation is skipped
-in favor of an instant toggle when the user has `prefers-reduced-motion`
-enabled.
+Native attributes such as `className` and `id` apply to `<details>`.
+Animations respect `prefers-reduced-motion`.
 
 ## Types
 
-`@archoleat/next-accordion` exports the prop types for both components,
-plus the shape used by `items` and by the open-item id, so you can type
-your own code around them without redeclaring the definitions.
-
-`AccordionOpenIdType` (`number | string | null`) is the type of `openId`,
-`defaultOpenId`, and the argument passed to `onOpenIdChange` — see
-[Controlling the open item from outside](#controlling-the-open-item-from-outside).
-
-Type an `items` array built outside JSX with `AccordionItemDataType`:
-
-```tsx
-import type { AccordionItemDataType } from '@archoleat/next-accordion';
-
-const items: AccordionItemDataType[] = [
-  { id: 1, trigger: 'First', content: <p>First content</p> },
-  { id: 2, trigger: 'Second', content: <p>Second content</p> },
-];
-
-export { items };
-```
-
-Type a wrapper component with `AccordionProps` / `AccordionItemProps`:
-
-```tsx
-import { Accordion, AccordionItem } from '@archoleat/next-accordion';
-import type {
-  AccordionItemProps,
-  AccordionProps,
-} from '@archoleat/next-accordion';
-
-const FaqAccordion = (props: AccordionProps) => (
-  <Accordion className="faq" {...props} />
-);
-
-const FaqItem = (props: AccordionItemProps) => (
-  <AccordionItem duration={300} {...props} />
-);
-
-export { FaqAccordion, FaqItem };
-```
+Import `AccordionProps`, `AccordionItemProps`, `AccordionItemDataType`
+and `AccordionOpenIdType` from `@archoleat/next-accordion`.
+The open ID is a number, a string or `null`.
 
 ## Contributing
 
