@@ -10,7 +10,6 @@ on:
     paths:
       - 'src/**'
       - 'specs/**'
-      - 'rollup.config.ts'
 
 permissions:
   contents: read
@@ -37,4 +36,4 @@ jobs:
         run: bun ci --ignore-scripts
 
       - name: Lint
-        run: bun eslint src specs rollup.config.ts
+        run: bun eslint src specs

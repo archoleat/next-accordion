@@ -11,7 +11,7 @@ import unicornPlugin from 'eslint-plugin-unicorn';
 
 export default defineConfig([
   {
-    files: ['src/**/*.{ts,tsx}', 'specs/**/*.{ts,tsx}', 'rollup.config.ts'],
+    files: ['src/**/*.{ts,tsx}', 'specs/**/*.{ts,tsx}'],
     languageOptions: {
       parser,
       globals: {
