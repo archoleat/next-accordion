@@ -2,4 +2,5 @@
 node_modules
 
 # Files
-bun.lock
+/index.d.ts
+/index.js

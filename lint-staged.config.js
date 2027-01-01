@@ -1,4 +1,4 @@
 export default {
-  '*': 'prettier --write',
-  'src/**/*.{ts,tsx}': 'eslint --fix',
+  '*': 'prettier --write --ignore-unknown',
+  '{src,specs}/**/*.{ts,tsx}': 'eslint --fix',
 };

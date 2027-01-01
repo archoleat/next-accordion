@@ -1,12 +1,21 @@
-import { type MouseEvent, useLayoutEffect, useRef, useState } from 'react';
+import {
+  type MouseEvent,
+  useEffect,
+  useLayoutEffect as useBrowserLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 
 import {
   DEFAULT_ANIMATION_DURATION,
   DEFAULT_ANIMATION_EASING,
-} from '#utils/constants.js';
-import { prefersReducedMotion } from '#utils/prefers-reduced-motion.js';
+} from '#utils/constants.ts';
+import { prefersReducedMotion } from '#utils/prefers-reduced-motion.ts';
 
 import type { Props } from './accordion-item.props.ts';
+
+const useLayoutEffect =
+  typeof window === 'undefined' ? useEffect : useBrowserLayoutEffect;
 
 const AccordionItem = (props: Props) => {
   const {
@@ -30,9 +39,6 @@ const AccordionItem = (props: Props) => {
 
   const detailsRef = useRef<HTMLDetailsElement>(null);
   const summaryRef = useRef<HTMLElement>(null);
-  const contentRef = useRef<HTMLDivElement>(null);
-  const animationRef = useRef<Animation | null>(null);
-  const isFirstRenderRef = useRef(true);
 
   const isControlled = open !== undefined;
   const isOpen = isControlled ? open : uncontrolledOpen;
@@ -59,75 +65,41 @@ const AccordionItem = (props: Props) => {
 
   useLayoutEffect(() => {
     const details = detailsRef.current;
-    const summaryElement = summaryRef.current;
-    const content = contentRef.current;
+    const summary = summaryRef.current;
 
-    if (!details || !summaryElement || !content) {
-      return undefined;
+    if (!details || !summary || details.open === isOpen) {
+      return;
     }
 
-    if (isFirstRenderRef.current) {
-      isFirstRenderRef.current = false;
+    if (duration <= 0 || prefersReducedMotion() || !details.animate) {
       details.open = isOpen;
 
-      return undefined;
+      return;
     }
 
-    if (details.open === isOpen) {
-      return undefined;
-    }
+    const startHeight = details.offsetHeight;
 
-    animationRef.current?.cancel();
+    details.open = true;
 
-    if (prefersReducedMotion() || duration <= 0) {
-      details.open = isOpen;
-
-      return undefined;
-    }
-
-    details.style.overflow = 'hidden';
+    const endHeight = isOpen ? details.offsetHeight : summary.offsetHeight;
+    const animation = details.animate(
+      {
+        height: [`${startHeight}px`, `${endHeight}px`],
+        overflow: ['hidden', 'hidden'],
+      },
+      { duration, easing, fill: 'forwards' },
+    );
 
     const onFinish = () => {
       details.open = isOpen;
-      details.style.height = '';
-      details.style.overflow = '';
-      animationRef.current?.cancel();
-      animationRef.current = null;
+      animation.cancel();
     };
 
-    let frame: number | undefined;
-
-    if (isOpen) {
-      details.style.height = `${details.offsetHeight}px`;
-      details.open = true;
-
-      frame = window.requestAnimationFrame(() => {
-        const startHeight = `${details.offsetHeight}px`;
-        const endHeight = `${summaryElement.offsetHeight + content.offsetHeight}px`;
-
-        animationRef.current = details.animate(
-          { height: [startHeight, endHeight] },
-          { duration, easing, fill: 'forwards' },
-        );
-        animationRef.current.addEventListener('finish', onFinish);
-      });
-    } else {
-      const startHeight = `${details.offsetHeight}px`;
-      const endHeight = `${summaryElement.offsetHeight}px`;
-
-      animationRef.current = details.animate(
-        { height: [startHeight, endHeight] },
-        { duration, easing, fill: 'forwards' },
-      );
-      animationRef.current.addEventListener('finish', onFinish);
-    }
+    animation.addEventListener('finish', onFinish);
 
     return () => {
-      if (frame !== undefined) {
-        window.cancelAnimationFrame(frame);
-      }
-
-      animationRef.current?.cancel();
+      animation.removeEventListener('finish', onFinish);
+      animation.cancel();
     };
   }, [isOpen, duration, easing]);
 
@@ -153,11 +125,7 @@ const AccordionItem = (props: Props) => {
         {trigger}
         {typeof icon === 'function' ? icon(isOpen) : icon}
       </summary>
-      <div
-        className={contentClassName}
-        ref={contentRef}
-        style={{ display: 'flow-root' }}
-      >
+      <div className={contentClassName} style={{ display: 'flow-root' }}>
         {children}
       </div>
     </details>

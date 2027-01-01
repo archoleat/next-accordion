@@ -1,6 +1,6 @@
 import { Children, cloneElement, isValidElement, useState } from 'react';
 
-import type { Props as AccordionItemProps } from '../accordion-item/accordion-item.props.ts';
+import type { Props as ItemProps } from '../accordion-item/accordion-item.props.ts';
 import { AccordionItem } from '../accordion-item/accordion-item.tsx';
 import type { OpenIdType, Props as AccordionProps } from './accordion.props.ts';
 
@@ -61,10 +61,7 @@ const Accordion = (props: AccordionProps) => {
       {Children.map(children, (child, index) => {
         const id = isValidElement(child) ? (child.key ?? index) : index;
 
-        if (
-          !isValidElement<AccordionItemProps>(child) ||
-          child.type !== AccordionItem
-        ) {
+        if (!isValidElement<ItemProps>(child) || child.type !== AccordionItem) {
           return <li key={id}>{child}</li>;
         }
 

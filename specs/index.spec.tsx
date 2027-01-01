@@ -1,5 +1,5 @@
-import { describe, expect, mock, test as spec } from 'bun:test';
 import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, mock, test as spec } from 'bun:test';
 
 import { Accordion, AccordionItem } from '#src/index.tsx';
 
@@ -123,6 +123,7 @@ describe('AccordionItem', () => {
             finish = listener;
           }
         },
+        removeEventListener: () => {},
         cancel: () => {},
       }) as unknown as Animation;
 
@@ -139,11 +140,48 @@ describe('AccordionItem', () => {
 
       expect(finish).toBeDefined();
       expect(details?.open).toBe(true);
+
       finish?.();
+
       expect(details?.open).toBe(false);
     } finally {
       Element.prototype.animate = originalAnimate;
     }
+  });
+
+  spec('should stay open when a close is interrupted', async () => {
+    const panel = (open: boolean) => (
+      <AccordionItem open={open} trigger="Summary">
+        Content
+      </AccordionItem>
+    );
+    const { rerender } = render(panel(true));
+    const details = screen.getByText('Summary').closest('details');
+
+    rerender(panel(false));
+    rerender(panel(true));
+
+    await Promise.resolve();
+
+    expect(details?.open).toBe(true);
+    expect(details?.style.height).toBe('');
+    expect(details?.style.overflow).toBe('');
+  });
+
+  spec('should preserve custom styles after closing', async () => {
+    render(
+      <AccordionItem defaultOpen style={{ overflow: 'auto' }} trigger="Summary">
+        Content
+      </AccordionItem>,
+    );
+
+    const summary = screen.getByText('Summary');
+    fireEvent.click(summary);
+
+    await Promise.resolve();
+
+    expect(summary.closest('details')?.open).toBe(false);
+    expect(summary.closest('details')?.style.overflow).toBe('auto');
   });
 
   spec('should ignore clicks when disabled', () => {
@@ -161,24 +199,21 @@ describe('AccordionItem', () => {
     expect(screen.getByText('Summary').closest('details')?.open).toBe(false);
   });
 
-  spec(
-    'should disable text selection on the trigger when disableTriggerSelection is set',
-    () => {
-      render(
-        <AccordionItem disableTriggerSelection trigger="Summary">
-          <p>Content</p>
-        </AccordionItem>,
-      );
+  spec('should disable trigger text selection when requested', () => {
+    render(
+      <AccordionItem disableTriggerSelection trigger="Summary">
+        <p>Content</p>
+      </AccordionItem>,
+    );
 
-      expect(screen.getByText('Summary').closest('summary')?.style.userSelect).toBe(
-        'none',
-      );
-    },
-  );
+    expect(screen.getByText('Summary').closest('summary')?.style.userSelect).toBe(
+      'none',
+    );
+  });
 
   spec('should apply triggerClassName to the summary element', () => {
     render(
-      <AccordionItem triggerClassName="trigger" trigger="Summary">
+      <AccordionItem trigger="Summary" triggerClassName="trigger">
         <p>Content</p>
       </AccordionItem>,
     );
@@ -198,27 +233,24 @@ describe('AccordionItem', () => {
     expect(screen.getByText('Content').closest('div')?.className).toBe('panel');
   });
 
-  spec(
-    'should open immediately, without animating, when the user prefers reduced motion',
-    () => {
-      const originalMatchMedia = window.matchMedia;
+  spec('should toggle immediately when the user prefers reduced motion', () => {
+    const originalMatchMedia = window.matchMedia;
 
-      window.matchMedia = (query: string) =>
-        ({ matches: true, media: query }) as MediaQueryList;
+    window.matchMedia = (query: string) =>
+      ({ matches: true, media: query }) as MediaQueryList;
 
-      render(
-        <AccordionItem trigger="Summary">
-          <p>Content</p>
-        </AccordionItem>,
-      );
+    render(
+      <AccordionItem trigger="Summary">
+        <p>Content</p>
+      </AccordionItem>,
+    );
 
-      fireEvent.click(screen.getByText('Summary'));
+    fireEvent.click(screen.getByText('Summary'));
 
-      expect(screen.getByText('Summary').closest('details')?.open).toBe(true);
+    expect(screen.getByText('Summary').closest('details')?.open).toBe(true);
 
-      window.matchMedia = originalMatchMedia;
-    },
-  );
+    window.matchMedia = originalMatchMedia;
+  });
 });
 
 describe('Accordion', () => {
@@ -302,11 +334,11 @@ describe('Accordion', () => {
     render(
       <Accordion
         exclusive
-        onOpenIdChange={onOpenIdChange}
         items={[
           { content: <p>First content</p>, id: 1, trigger: 'First' },
           { content: <p>Second content</p>, id: 2, trigger: 'Second' },
         ]}
+        onOpenIdChange={onOpenIdChange}
       />,
     );
 
@@ -321,12 +353,12 @@ describe('Accordion', () => {
     const { rerender } = render(
       <Accordion
         exclusive
-        openId={null}
-        onOpenIdChange={onOpenIdChange}
         items={[
           { content: <p>First content</p>, id: 1, trigger: 'First' },
           { content: <p>Second content</p>, id: 2, trigger: 'Second' },
         ]}
+        onOpenIdChange={onOpenIdChange}
+        openId={null}
       />,
     );
 
@@ -338,12 +370,12 @@ describe('Accordion', () => {
     rerender(
       <Accordion
         exclusive
-        openId={1}
-        onOpenIdChange={onOpenIdChange}
         items={[
           { content: <p>First content</p>, id: 1, trigger: 'First' },
           { content: <p>Second content</p>, id: 2, trigger: 'Second' },
         ]}
+        onOpenIdChange={onOpenIdChange}
+        openId={1}
       />,
     );
 
