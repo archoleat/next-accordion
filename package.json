@@ -48,7 +48,7 @@
     "@archoleat/prettier-define-config": "^1.2.2",
     "@archoleat/semantic-release-define-config": "^1.3.2",
     "@commitlint/cli": "^21.2.0",
-    "@commitlint/config-conventional": "^21.2.0",
+    "@commitlint/config-conventional": "^21.3.0",
     "@commitlint/types": "^21.2.0",
     "@eslint/compat": "^2.1.0",
     "@happy-dom/global-registrator": "^21.0.4",
